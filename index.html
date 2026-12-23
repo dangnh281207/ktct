@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta id="meta-theme-color" name="theme-color" content="#F8F9FA">
+  <meta name="description" content="Ôn thi tự luận đề đóng môn Kinh tế chính trị Mác – Lênin: 20 câu lý thuyết chia 4 lượt, chế độ che đáp án, tự kiểm tra và lịch ôn 16 ngày.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="KTCT 20 Câu">
+  <title>KTCT Mác – Lênin · Ôn thi 20 câu lý thuyết</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem("ktct_mln_state_v1");
+        var theme = "light";
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && (parsed.theme === "dark" || parsed.theme === "light")) {
+            theme = parsed.theme;
+          }
+        }
+        document.documentElement.setAttribute("data-theme", theme);
+        var meta = document.getElementById("meta-theme-color");
+        if (meta) meta.setAttribute("content", theme === "dark" ? "#0F141B" : "#F8F9FA");
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+
+  <div class="app-shell">
+    <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Danh sách 20 câu lý thuyết">
+      <div class="sidebar-head">
+        <a href="#dashboard" class="brand-link" data-nav="dashboard">
+          <img src="./icon.svg" alt="" class="brand-mark" width="28" height="28">
+          <span class="brand-copy">
+            <strong>KTCT Mác – Lênin</strong>
+            <span>20 câu lý thuyết · 4 lượt</span>
+          </span>
+        </a>
+        <button type="button" id="btn-close-drawer" class="icon-btn drawer-close" aria-label="Đóng danh sách câu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="sidebar-controls">
+        <div class="search-box">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="sidebar-search" type="search" placeholder="Tìm (vd: tich tu, 4.0)..." autocomplete="off" aria-label="Tìm kiếm câu hỏi có dấu hoặc không dấu">
+          <button type="button" id="btn-clear-search" class="search-clear" hidden aria-label="Xóa từ khóa tìm kiếm">×</button>
+        </div>
+
+        <div class="filter-pills" id="round-filters" role="group" aria-label="Lọc theo lượt học">
+          <button type="button" class="pill-btn is-active" data-round-filter="all">Tất cả</button>
+          <button type="button" class="pill-btn" data-round-filter="1">L1</button>
+          <button type="button" class="pill-btn" data-round-filter="2">L2</button>
+          <button type="button" class="pill-btn" data-round-filter="3">L3</button>
+          <button type="button" class="pill-btn" data-round-filter="4">L4</button>
+        </div>
+
+        <div class="status-filter-row">
+          <label for="status-filter" class="sr-only">Lọc theo trạng thái</label>
+          <select id="status-filter" class="status-select">
+            <option value="all">Mọi trạng thái (20)</option>
+            <option value="unstudied">Chưa học</option>
+            <option value="studying">Đang ôn</option>
+            <option value="mastered">Đã thuộc</option>
+            <option value="confused">Hay nhầm</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="sidebar-list" class="sidebar-list" role="navigation" aria-label="Mục lục 20 câu"></div>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-progress-text">
+          <span id="sidebar-mastered-count">0/20 đã thuộc</span>
+          <span id="sidebar-days-count">0/16 ngày</span>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="sidebar-progress-fill" class="progress-fill" style="width:0%"></div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="btn-open-drawer" class="icon-btn drawer-trigger" aria-label="Mở danh sách 20 câu" aria-controls="sidebar" aria-expanded="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+          </button>
+          <div class="topbar-title-wrap">
+            <span id="topbar-title" class="topbar-title">Tổng quan</span>
+          </div>
+        </div>
+
+        <nav class="topnav" aria-label="Điều hướng chính">
+          <a href="#dashboard" class="topnav-link" data-nav="dashboard">Tổng quan</a>
+          <a href="#q-1" class="topnav-link" data-nav="question" id="topnav-questions">20 Câu</a>
+          <a href="#recall" class="topnav-link" data-nav="recall">Kiểm tra</a>
+          <a href="#schedule" class="topnav-link" data-nav="schedule">Lịch ôn</a>
+        </nav>
+
+        <div class="topbar-actions">
+          <button type="button" id="btn-theme-toggle" class="icon-btn" aria-label="Chuyển giao diện Sáng / Tối" title="Chuyển giao diện Sáng / Tối">
+            <svg class="icon-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+          <button type="button" id="btn-open-settings" class="icon-btn" aria-label="Cài đặt & Đồng bộ tiến độ" title="Cài đặt & Đồng bộ tiến độ">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main id="main-content" class="main-content" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Điều hướng di động">
+    <a href="#dashboard" class="bottom-nav-item" data-nav="dashboard">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+      <span>Tổng quan</span>
+    </a>
+    <a href="#q-1" class="bottom-nav-item" data-nav="question" id="bottom-nav-questions">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <span>20 Câu</span>
+    </a>
+    <a href="#recall" class="bottom-nav-item" data-nav="recall">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span>Kiểm tra</span>
+    </a>
+    <a href="#schedule" class="bottom-nav-item" data-nav="schedule">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
+      <span>Lịch ôn</span>
+    </a>
+  </nav>
+
+  <div id="settings-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="settings-modal-title">Cài đặt &amp; đồng bộ tiến độ</h2>
+        <button type="button" id="btn-close-settings" class="icon-btn" aria-label="Đóng cài đặt">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <section class="settings-group">
+          <h3>Giao diện</h3>
+          <div class="segmented" role="group" aria-label="Chọn giao diện Sáng hoặc Tối">
+            <button type="button" class="seg-btn" data-set-theme="light">Nền sáng</button>
+            <button type="button" class="seg-btn" data-set-theme="dark">Nền tối</button>
+          </div>
+        </section>
+
+        <section class="settings-group">
+          <h3>Đồng bộ máy tính &amp; điện thoại (JSON)</h3>
+          <p class="settings-hint">Toàn bộ trạng thái 20 câu, lịch 16 ngày, bản nháp tự kiểm tra và danh sách ý ★ đã tick được lưu trong trình duyệt. Xuất file JSON để mang sang thiết bị khác.</p>
+          <div class="settings-actions">
+            <button type="button" id="btn-export-json" class="btn btn-primary">Xuất file JSON tiến độ</button>
+            <button type="button" id="btn-import-json" class="btn btn-secondary">Nhập file JSON tiến độ</button>
+            <input id="input-import-file" type="file" accept=".json,application/json" hidden>
+          </div>
+          <details class="quick-json-details">
+            <summary>Sao chép / dán JSON trực tiếp (tiện cho điện thoại)</summary>
+            <textarea id="textarea-json-sync" class="json-textarea" rows="5" placeholder="Bấm 'Tạo chuỗi JSON' để sao chép hoặc dán chuỗi tiến độ vào đây rồi bấm 'Áp dụng'..."></textarea>
+            <div class="settings-actions">
+              <button type="button" id="btn-copy-json" class="btn btn-secondary">Tạo &amp; sao chép JSON</button>
+              <button type="button" id="btn-apply-json" class="btn btn-secondary">Áp dụng chuỗi JSON</button>
+            </div>
+          </details>
+        </section>
+
+        <section class="settings-group">
+          <h3>In đề cương</h3>
+          <p class="settings-hint">Chế độ in tự động ẩn thanh điều hướng, bung toàn bộ dàn ý và mở các phần đang che.</p>
+          <button type="button" id="btn-print-page" class="btn btn-secondary">In trang hiện tại</button>
+        </section>
+
+        <section class="settings-group settings-danger">
+          <h3>Đặt lại tiến độ</h3>
+          <p class="settings-hint">Xóa toàn bộ trạng thái câu, dấu tick 16 ngày và bản nháp tự viết trên trình duyệt này.</p>
+          <div id="reset-confirm-area">
+            <button type="button" id="btn-reset-request" class="btn btn-danger-outline">Xóa toàn bộ tiến độ</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

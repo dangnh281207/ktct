@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="KTCT Mác – Lênin">
+  <rect width="512" height="512" rx="112" fill="#3730A3"/>
+  <rect x="76" y="96" width="360" height="320" rx="34" fill="#F8F9FA" fill-opacity="0.12" stroke="#F8F9FA" stroke-opacity="0.28" stroke-width="6"/>
+  <path d="M128 164c0-18 14-32 32-32h96v248h-96c-18 0-32-14-32-32V164Z" fill="#FFFFFF"/>
+  <path d="M384 164c0-18-14-32-32-32h-96v248h96c18 0 32-14 32-32V164Z" fill="#EEF2FF"/>
+  <line x1="256" y1="132" x2="256" y2="380" stroke="#3730A3" stroke-width="8"/>
+  <rect x="160" y="182" width="68" height="16" rx="8" fill="#3730A3" fill-opacity="0.85"/>
+  <rect x="160" y="218" width="64" height="12" rx="6" fill="#64748B" fill-opacity="0.55"/>
+  <rect x="160" y="248" width="56" height="12" rx="6" fill="#64748B" fill-opacity="0.45"/>
+  <rect x="160" y="278" width="66" height="12" rx="6" fill="#64748B" fill-opacity="0.4"/>
+  <rect x="160" y="308" width="46" height="12" rx="6" fill="#64748B" fill-opacity="0.35"/>
+  <rect x="284" y="182" width="68" height="16" rx="8" fill="#3730A3" fill-opacity="0.72"/>
+  <rect x="284" y="218" width="64" height="12" rx="6" fill="#64748B" fill-opacity="0.5"/>
+  <rect x="284" y="248" width="54" height="12" rx="6" fill="#64748B" fill-opacity="0.42"/>
+  <circle cx="322" cy="316" r="34" fill="#9F1239"/>
+  <path d="M322 293l6.8 14.3 15.7 2.1-11.5 11 2.9 15.6-13.9-7.5-13.9 7.5 2.9-15.6-11.5-11 15.7-2.1Z" fill="#FFF1F2"/>
+</svg>

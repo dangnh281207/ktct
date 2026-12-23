@@ -1,0 +1,32 @@
+{
+  "name": "Ôn thi Kinh tế chính trị Mác – Lênin (20 câu lý thuyết)",
+  "short_name": "KTCT 20 Câu",
+  "description": "Đề cương ôn thi tự luận đề đóng môn Kinh tế chính trị Mác – Lênin: 20 câu lý thuyết chia 4 lượt, chế độ tự kiểm tra và lịch ôn lặp lại ngắt quãng 16 ngày.",
+  "lang": "vi",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F8F9FA",
+  "theme_color": "#3730A3",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
