@@ -47,6 +47,7 @@
         coreOnly: false,
         timerMode: "countdown",
         countdownMinutes: 15,
+        sidebarCollapsed: false,
       },
     };
   }
@@ -115,6 +116,9 @@
       if (raw.prefs.countdownMinutes === 15 || raw.prefs.countdownMinutes === 20) {
         base.prefs.countdownMinutes = raw.prefs.countdownMinutes;
       }
+      if (typeof raw.prefs.sidebarCollapsed === "boolean") {
+        base.prefs.sidebarCollapsed = raw.prefs.sidebarCollapsed;
+      }
     }
 
     return base;
@@ -158,6 +162,7 @@
     roundFilter: "all",
     statusFilter: "all",
     drawerOpen: false,
+    compareAutoCollapsed: false,
     timerInterval: null,
     timerRunning: false,
     timerSeconds: state.prefs.timerMode === "countdown" ? state.prefs.countdownMinutes * 60 : 0,
@@ -166,9 +171,11 @@
 
   // DOM refs
   const dom = {
+    appShell: document.querySelector(".app-shell"),
     sidebar: document.getElementById("sidebar"),
     drawerBackdrop: document.getElementById("drawer-backdrop"),
     btnOpenDrawer: document.getElementById("btn-open-drawer"),
+    btnToggleSidebar: document.getElementById("btn-toggle-sidebar"),
     btnCloseDrawer: document.getElementById("btn-close-drawer"),
     searchInput: document.getElementById("sidebar-search"),
     btnClearSearch: document.getElementById("btn-clear-search"),
@@ -293,13 +300,28 @@
     saveState();
   }
 
-  // Drawer
+  // Drawer & Docked Sidebar (Desktop / iPad Landscape)
   function setDrawerOpen(open) {
     ui.drawerOpen = Boolean(open);
     dom.sidebar.classList.toggle("is-open", ui.drawerOpen);
     dom.drawerBackdrop.hidden = !ui.drawerOpen;
     dom.btnOpenDrawer.setAttribute("aria-expanded", ui.drawerOpen ? "true" : "false");
     document.body.style.overflow = ui.drawerOpen ? "hidden" : "";
+  }
+
+  function isCompactLandscape() {
+    return window.innerWidth >= 1024 && window.innerWidth < 1280;
+  }
+
+  function syncSidebarCollapsedState() {
+    const effectiveCollapsed = Boolean(state.prefs.sidebarCollapsed || ui.compareAutoCollapsed);
+    if (dom.appShell) {
+      dom.appShell.classList.toggle("is-sidebar-collapsed", effectiveCollapsed);
+    }
+    if (dom.btnToggleSidebar) {
+      dom.btnToggleSidebar.classList.toggle("is-collapsed", effectiveCollapsed);
+      dom.btnToggleSidebar.setAttribute("aria-expanded", effectiveCollapsed ? "false" : "true");
+    }
   }
 
   // Modal
@@ -1070,6 +1092,7 @@
     const route = parseHash(window.location.hash);
     if (route.view !== "recall") {
       stopTimer();
+      ui.compareAutoCollapsed = false;
     }
 
     const prevView = ui.view;
@@ -1087,6 +1110,7 @@
     } else if (route.view === "recall") {
       if (route.qid !== ui.recallQuestionId) {
         ui.recallComparing = false;
+        ui.compareAutoCollapsed = false;
         ui.recallMobileTab = "draft";
         resetTimerState();
       }
@@ -1094,6 +1118,7 @@
     }
 
     setDrawerOpen(false);
+    syncSidebarCollapsedState();
     renderCurrentView();
     updateNavHighlight();
     updateGlobalProgressWidgets();
@@ -1147,8 +1172,10 @@
       return false;
     }
     state = sanitizeState(payload);
+    ui.compareAutoCollapsed = false;
     applyTheme(state.theme);
     saveState();
+    syncSidebarCollapsedState();
     resetTimerState();
     updateGlobalProgressWidgets();
     renderSidebar();
@@ -1162,6 +1189,19 @@
   dom.btnOpenDrawer.addEventListener("click", () => setDrawerOpen(true));
   dom.btnCloseDrawer.addEventListener("click", () => setDrawerOpen(false));
   dom.drawerBackdrop.addEventListener("click", () => setDrawerOpen(false));
+
+  if (dom.btnToggleSidebar) {
+    dom.btnToggleSidebar.addEventListener("click", () => {
+      if (ui.compareAutoCollapsed) {
+        ui.compareAutoCollapsed = false;
+        state.prefs.sidebarCollapsed = false;
+      } else {
+        state.prefs.sidebarCollapsed = !state.prefs.sidebarCollapsed;
+      }
+      saveState();
+      syncSidebarCollapsedState();
+    });
+  }
 
   dom.btnThemeToggle.addEventListener("click", () => {
     applyTheme(state.theme === "dark" ? "light" : "dark");
@@ -1199,6 +1239,8 @@
       state.theme = keepTheme;
       saveState();
       ui.recallComparing = false;
+      ui.compareAutoCollapsed = false;
+      syncSidebarCollapsedState();
       resetTimerState();
       updateGlobalProgressWidgets();
       renderSidebar();
@@ -1449,7 +1491,9 @@
       const nextId = pickRandomQuestion(ui.recallQuestionId);
       ui.recallQuestionId = nextId;
       ui.recallComparing = false;
+      ui.compareAutoCollapsed = false;
       ui.recallMobileTab = "draft";
+      syncSidebarCollapsedState();
       resetTimerState();
       navigateTo(`#recall-${nextId}`);
       showToast(`Đã bốc ngẫu nhiên Câu ${nextId}`);
@@ -1500,6 +1544,10 @@
       stopTimer();
       ui.recallComparing = true;
       ui.recallMobileTab = "answer";
+      if (isCompactLandscape()) {
+        ui.compareAutoCollapsed = true;
+        syncSidebarCollapsedState();
+      }
       renderRecall();
       updateNavHighlight();
       window.scrollTo({ top: 0, behavior: "auto" });
@@ -1508,6 +1556,8 @@
 
     if (e.target.closest("#btn-back-to-write")) {
       ui.recallComparing = false;
+      ui.compareAutoCollapsed = false;
+      syncSidebarCollapsedState();
       renderRecall();
       updateNavHighlight();
       return;
@@ -1547,7 +1597,9 @@
       if (QUESTIONS_MAP[id]) {
         ui.recallQuestionId = id;
         ui.recallComparing = false;
+        ui.compareAutoCollapsed = false;
         ui.recallMobileTab = "draft";
+        syncSidebarCollapsedState();
         resetTimerState();
         navigateTo(`#recall-${id}`);
       }
@@ -1632,9 +1684,16 @@
   });
 
   window.addEventListener("hashchange", () => handleRoute(true));
+  window.addEventListener("resize", () => {
+    if (ui.compareAutoCollapsed && !isCompactLandscape()) {
+      ui.compareAutoCollapsed = false;
+      syncSidebarCollapsedState();
+    }
+  });
 
   // Initial boot
   applyTheme(state.theme);
+  syncSidebarCollapsedState();
   if (!window.location.hash) {
     window.location.hash = "#dashboard";
   }
