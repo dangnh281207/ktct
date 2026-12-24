@@ -41,6 +41,14 @@
   --pitfall-bar: #C2410C;
   --pitfall-title: #9A3412;
 
+  --exact-bg: #F0FDF4;
+  --exact-surface: #FFFFFF;
+  --exact-border: #BBF7D0;
+  --exact-bar: #059669;
+  --exact-title: #065F46;
+  --exact-pill-bg: #DCFCE7;
+  --exact-pill-text: #166534;
+
   --supplement-bg: #EEF2FF;
   --supplement-text: #3730A3;
   --supplement-border: #C7D2FE;
@@ -110,6 +118,14 @@
   --pitfall-border: rgba(251, 146, 60, 0.32);
   --pitfall-bar: #FB923C;
   --pitfall-title: #FDBA74;
+
+  --exact-bg: rgba(16, 185, 129, 0.09);
+  --exact-surface: #161D27;
+  --exact-border: rgba(52, 211, 153, 0.28);
+  --exact-bar: #34D399;
+  --exact-title: #6EE7B7;
+  --exact-pill-bg: rgba(52, 211, 153, 0.16);
+  --exact-pill-text: #6EE7B7;
 
   --supplement-bg: rgba(129, 140, 248, 0.15);
   --supplement-text: #C7D2FE;
@@ -1354,6 +1370,255 @@ p:last-child {
   color: var(--pitfall-title);
 }
 
+/* Exact Answer Block (PDF verbatim answers) */
+.block-exact-answer {
+  padding: 0;
+  overflow: hidden;
+  border-color: var(--exact-border);
+  border-left: 4px solid var(--exact-bar);
+  background: var(--exact-surface);
+  scroll-margin-top: calc(var(--topbar-height) + env(safe-area-inset-top) + 74px);
+}
+
+.exact-card-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 52px;
+  padding: 12px 16px;
+  border: 0;
+  background: var(--exact-bg);
+  color: var(--exact-title);
+  text-align: left;
+}
+
+.exact-head-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.exact-title {
+  color: var(--exact-title);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.exact-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: var(--exact-pill-bg);
+  color: var(--exact-pill-text);
+  border: 1px solid var(--exact-border);
+  white-space: nowrap;
+}
+
+.block-exact-answer .exact-chevron {
+  color: var(--exact-title);
+}
+
+.block-exact-answer.is-collapsed .exact-chevron {
+  transform: rotate(-90deg);
+}
+
+.exact-collapsible-body {
+  padding: 14px 16px 18px;
+  border-top: 1px solid var(--exact-border);
+}
+
+.block-exact-answer.is-collapsed .exact-collapsible-body {
+  display: none;
+}
+
+.exact-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.exact-source-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  min-width: 0;
+}
+
+.exact-source-btn {
+  min-height: 36px;
+  padding: 5px 11px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.exact-source-btn.is-active {
+  background: var(--exact-bar);
+  color: #FFFFFF;
+  border-color: var(--exact-bar);
+}
+
+[data-theme="dark"] .exact-source-btn.is-active {
+  color: #06281E;
+}
+
+.exact-only-note {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.exact-copy-btn {
+  flex-shrink: 0;
+}
+
+.exact-source-meta {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px dashed var(--border);
+  line-height: 1.5;
+}
+
+.exact-file {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.exact-prose {
+  font-size: 0.96rem;
+  line-height: 1.75;
+  color: var(--text-primary);
+  min-width: 0;
+}
+
+.exact-h {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 1.15em 0 0.45em;
+  color: var(--text-primary);
+}
+
+.exact-prose > .exact-h:first-child,
+.exact-prose > .exact-note:first-child {
+  margin-top: 0.1em;
+}
+
+.exact-p {
+  margin: 0 0 0.72em;
+  line-height: 1.75;
+}
+
+.exact-p:last-child {
+  margin-bottom: 0;
+}
+
+.exact-ul, .exact-ol {
+  margin: 0.4em 0 0.8em;
+  padding-left: 20px;
+}
+
+.exact-ul li + li, .exact-ol li + li {
+  margin-top: 6px;
+}
+
+.exact-sub-ul {
+  margin: 0.35em 0 0.35em;
+  padding-left: 18px;
+  list-style: circle;
+}
+
+.exact-sub-ul li + li {
+  margin-top: 4px;
+}
+
+.exact-note {
+  margin: 0.75em 0;
+  padding: 10px 13px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.exact-note.is-correction {
+  background: var(--pitfall-bg);
+  border-color: var(--pitfall-border);
+  border-left-color: var(--pitfall-bar);
+  color: var(--text-primary);
+}
+
+.exact-math-wrap {
+  margin: 8px 0 10px;
+}
+
+.exact-prose .table-wrap {
+  margin: 10px 0 12px;
+}
+
+.exact-prose .data-table td:first-child {
+  white-space: normal;
+  min-width: 96px;
+}
+
+/* Recall Right-Pane Answer Tabs */
+.recall-answer-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  padding: 3px;
+  margin-bottom: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.recall-answer-tab {
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.recall-answer-tab.is-active {
+  background: var(--bg-surface);
+  border-color: var(--border-strong);
+  color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.recall-exact-wrap {
+  min-width: 0;
+}
+
 .outline-controls {
   display: flex;
   flex-wrap: wrap;
@@ -1370,6 +1635,7 @@ p:last-child {
 
 .outline-ctrl-btns {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
 }
 
@@ -1513,7 +1779,9 @@ p:last-child {
 
 /* Study Modes */
 .mode-core-only .outline-card[data-core="false"],
-.mode-core-only .block-explanation {
+.mode-core-only .block-explanation,
+.mode-core-only .block-exact-answer,
+.mode-core-only [data-scroll-exact] {
   display: none;
 }
 
@@ -1530,20 +1798,28 @@ p:last-child {
 .mode-blur-recall .outline-card:not([data-revealed="true"]) .outline-body,
 .mode-blur-recall .block-explanation:not([data-revealed="true"]) .block-body,
 .mode-blur-recall .block-mnemonic:not([data-revealed="true"]) .block-body,
-.mode-blur-recall .block-pitfall:not([data-revealed="true"]) .block-body {
+.mode-blur-recall .block-pitfall:not([data-revealed="true"]) .block-body,
+.mode-blur-recall .block-exact-answer:not([data-revealed="true"]) .block-body {
   display: none;
 }
 
 .mode-blur-recall .outline-card:not([data-revealed="true"]) .reveal-placeholder,
 .mode-blur-recall .block-explanation:not([data-revealed="true"]) .reveal-placeholder,
 .mode-blur-recall .block-mnemonic:not([data-revealed="true"]) .reveal-placeholder,
-.mode-blur-recall .block-pitfall:not([data-revealed="true"]) .reveal-placeholder {
+.mode-blur-recall .block-pitfall:not([data-revealed="true"]) .reveal-placeholder,
+.mode-blur-recall .block-exact-answer:not([data-revealed="true"]) .reveal-placeholder {
   display: block;
 }
 
 .mode-blur-recall .content-block .reveal-placeholder {
   margin: 10px -16px -15px;
   border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+
+.mode-blur-recall .block-exact-answer .reveal-placeholder {
+  margin: 0;
+  border-radius: 0;
+  border-top-color: var(--exact-border);
 }
 
 /* Related Questions Block */
@@ -2226,6 +2502,16 @@ p:last-child {
     background: var(--bg-subtle);
   }
 
+  .exact-card-header:hover {
+    filter: brightness(0.97);
+  }
+
+  .exact-source-btn:hover:not(.is-active),
+  .recall-answer-tab:hover:not(.is-active) {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+  }
+
   .related-pill:hover {
     border-color: var(--accent);
     background: var(--accent-soft);
@@ -2476,6 +2762,9 @@ p:last-child {
   .toast-region,
   .drawer-backdrop,
   .outline-ctrl-btns,
+  .exact-toolbar,
+  .exact-chevron,
+  .recall-answer-tabs,
   .mode-banner,
   .reveal-placeholder,
   .no-print {
@@ -2500,9 +2789,20 @@ p:last-child {
     break-inside: avoid;
   }
 
+  .block-exact-answer {
+    break-inside: auto;
+  }
+
+  .exact-card-header {
+    background: #F1F5F9 !important;
+    color: #000000 !important;
+  }
+
   .outline-card.is-collapsed .outline-body,
+  .block-exact-answer.is-collapsed .exact-collapsible-body,
   .mode-core-only .outline-card[data-core="false"],
   .mode-core-only .block-explanation,
+  .mode-core-only .block-exact-answer,
   .mode-blur-recall .outline-body,
   .mode-blur-recall .block-body {
     display: block !important;

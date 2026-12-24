@@ -48,6 +48,7 @@
         timerMode: "countdown",
         countdownMinutes: 15,
         sidebarCollapsed: false,
+        exactSource: "clb",
       },
     };
   }
@@ -119,6 +120,9 @@
       if (typeof raw.prefs.sidebarCollapsed === "boolean") {
         base.prefs.sidebarCollapsed = raw.prefs.sidebarCollapsed;
       }
+      if (raw.prefs.exactSource === "clb" || raw.prefs.exactSource === "hienthu") {
+        base.prefs.exactSource = raw.prefs.exactSource;
+      }
     }
 
     return base;
@@ -155,6 +159,7 @@
     recallQuestionId: state.lastQuestionId || 1,
     recallComparing: false,
     recallMobileTab: "draft", // draft | answer
+    recallAnswerTab: "outline", // outline | exact
     blurRecall: false,
     revealedSections: new Set(),
     collapsedSections: new Set(),
@@ -271,6 +276,111 @@
     const trimmed = String(text || "").trim();
     if (!trimmed) return 0;
     return trimmed.split(/\s+/).length;
+  }
+
+  async function copyTextToClipboard(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (err) {
+      // Fallback below
+    }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return Boolean(ok);
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function getActiveExactAnswer(q) {
+    const list = Array.isArray(q.exactAnswers) ? q.exactAnswers : [];
+    if (list.length === 0) return null;
+    const preferred = state.prefs.exactSource || "clb";
+    return list.find((s) => s.id === preferred) || list[0];
+  }
+
+  function renderExactAnswerControls(q, active) {
+    const list = Array.isArray(q.exactAnswers) ? q.exactAnswers : [];
+    const copyBtn =
+      '<button type="button" class="btn btn-secondary btn-sm exact-copy-btn" data-copy-exact="true">' +
+      '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>' +
+      '<span>Sao chép</span>' +
+      "</button>";
+
+    if (list.length > 1) {
+      const tabs = list
+        .map((src) => {
+          const isAct = src.id === active.id;
+          return (
+            `<button type="button" class="exact-source-btn${isAct ? " is-active" : ""}" ` +
+            `data-exact-source="${src.id}" aria-pressed="${isAct ? "true" : "false"}">` +
+            `${escapeHtml(src.shortLabel)}` +
+            `</button>`
+          );
+        })
+        .join("");
+      return `<div class="exact-toolbar no-print"><div class="exact-source-tabs" role="group" aria-label="Chọn bản tài liệu nguồn">${tabs}</div>${copyBtn}</div>`;
+    }
+
+    return (
+      `<div class="exact-toolbar no-print">` +
+      `<span class="exact-only-note">Chỉ có trong bản CLB 2023.1 (bản Hiền Thu không có Câu ${q.id})</span>` +
+      `${copyBtn}` +
+      `</div>`
+    );
+  }
+
+  function renderExactAnswerInnerHtml(q) {
+    const active = getActiveExactAnswer(q);
+    if (!active) return "";
+    return (
+      `${renderExactAnswerControls(q, active)}` +
+      `<div class="exact-source-meta">` +
+      `Nguồn: <strong>${escapeHtml(active.label)}</strong> · ` +
+      `<span class="exact-file">${escapeHtml(active.sourceFile)}</span> · ` +
+      `<span>~${active.wordCount} từ</span>` +
+      `</div>` +
+      `<div class="exact-prose">${active.bodyHtml}</div>`
+    );
+  }
+
+  function renderExactAnswerBlock(q) {
+    const list = Array.isArray(q.exactAnswers) ? q.exactAnswers : [];
+    if (list.length === 0) return "";
+    const secId = `exact-${q.id}`;
+    const isCollapsed = ui.collapsedSections.has(secId);
+    const isRevealed = ui.revealedSections.has(secId);
+    const hasPartialHt = list.some((s) => s.id === "hienthu" && s.isPartial);
+    let badgeText = "Bản CLB 2023.1";
+    if (list.length > 1) {
+      badgeText = hasPartialHt ? "CLB 2023.1 + ĐN Hiền Thu" : "2 bản tài liệu";
+    }
+
+    return (
+      `<section class="content-block block-exact-answer${isCollapsed ? " is-collapsed" : ""}" ` +
+      `id="exact-answer-section" data-sec-id="${secId}" data-revealed="${isRevealed ? "true" : "false"}">` +
+      `<button type="button" class="exact-card-header" data-toggle-exact="${secId}" aria-expanded="${isCollapsed ? "false" : "true"}">` +
+      `<span class="exact-head-main">` +
+      `<span class="content-block-title exact-title">Câu trả lời chính xác</span>` +
+      `<span class="exact-badge">${escapeHtml(badgeText)}</span>` +
+      `</span>` +
+      `<svg class="outline-chevron exact-chevron no-print" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>` +
+      `</button>` +
+      `<div class="reveal-placeholder" data-reveal-section="${secId}" role="button" tabindex="0">Bấm để mở câu trả lời chính xác (nguyên bản tài liệu PDF)</div>` +
+      `<div class="block-body exact-collapsible-body">${renderExactAnswerInnerHtml(q)}</div>` +
+      `</section>`
+    );
   }
 
   let toastTimer = null;
@@ -648,7 +758,7 @@
     dom.mainContent.innerHTML =
       `<section class="card hero-card">` +
       `<h1 class="hero-title">${escapeHtml(DATA.meta.title)}</h1>` +
-      `<p class="hero-subtitle">Ôn thi tự luận đề đóng · Giữ nguyên 100% nội dung lý thuyết từ đề cương 20 câu (không gồm bài tập tính toán).</p>` +
+      `<p class="hero-subtitle">Ôn thi tự luận đề đóng · Dàn ý trọng tâm 20 câu kèm <strong>Câu trả lời chính xác</strong> nguyên bản từ CLB Hỗ trợ Học tập (2023.1) &amp; Đề cương Hiền Thu.</p>` +
       `<div class="hero-stats">` +
       `<div class="stat-tile"><span class="stat-value">${counts.mastered}/20</span><span class="stat-label">Câu đã thuộc</span></div>` +
       `<div class="stat-tile"><span class="stat-value">${pct}%</span><span class="stat-label">Hoàn thành</span></div>` +
@@ -719,7 +829,7 @@
     const modeBanners = [];
     if (coreOnly) {
       modeBanners.push(
-        `<div class="mode-banner">Đang bật <strong>Chỉ hiện ý ★ (Lõi)</strong> — ẩn bớt mục phụ và phần giải thích dài để tập trung khung ăn điểm (${q.coreCount}/${q.outline.length} mục dàn ý).</div>`
+        `<div class="mode-banner">Đang bật <strong>Chỉ hiện ý ★ (Lõi)</strong> — ẩn bớt mục phụ, phần giải thích dài và mục Câu trả lời chính xác để tập trung khung ăn điểm (${q.coreCount}/${q.outline.length} mục dàn ý).</div>`
       );
     }
     if (blurOn) {
@@ -762,6 +872,8 @@
         `<div class="reveal-placeholder" data-reveal-section="pit-${q.id}" role="button" tabindex="0">Bấm để mở lưu ý lỗi dễ nhầm</div>` +
         `</section>`
       : "";
+
+    const exactAnswerBlock = renderExactAnswerBlock(q);
 
     const relatedBlock =
       q.relatedIds.length > 0
@@ -816,6 +928,7 @@
       `<div class="outline-controls">` +
       `<h2>Dàn ý chi tiết</h2>` +
       `<div class="outline-ctrl-btns no-print">` +
+      `<button type="button" class="btn btn-secondary btn-sm" data-scroll-exact="true">Câu trả lời chuẩn ↓</button>` +
       `<button type="button" class="btn btn-secondary btn-sm" id="btn-collapse-all">Thu gọn tất cả</button>` +
       `<button type="button" class="btn btn-secondary btn-sm" id="btn-expand-all">Mở rộng tất cả</button>` +
       `</div>` +
@@ -824,6 +937,7 @@
       `${explanationBlock}` +
       `${mnemonicBlock}` +
       `${pitfallBlock}` +
+      `${exactAnswerBlock}` +
       `${relatedBlock}` +
       `<footer class="q-footer-nav no-print">` +
       `<button type="button" class="nav-card-btn"${prevId ? ` data-goto-q="${prevId}"` : " disabled"}>` +
@@ -959,6 +1073,23 @@
       );
     }
 
+    const hasExact = Array.isArray(q.exactAnswers) && q.exactAnswers.length > 0;
+    const answerTab = hasExact && ui.recallAnswerTab === "exact" ? "exact" : "outline";
+    const rightPaneHeading =
+      answerTab === "exact"
+        ? `Câu trả lời chính xác · Câu ${q.id}`
+        : `Dàn ý chuẩn · Câu ${q.id}`;
+    const rightPaneTabs = hasExact
+      ? `<div class="recall-answer-tabs no-print" role="tablist" aria-label="Chọn dạng đáp án đối chiếu">` +
+        `<button type="button" class="recall-answer-tab${answerTab === "outline" ? " is-active" : ""}" data-recall-answer-tab="outline" role="tab" aria-selected="${answerTab === "outline" ? "true" : "false"}">Dàn ý chuẩn</button>` +
+        `<button type="button" class="recall-answer-tab${answerTab === "exact" ? " is-active" : ""}" data-recall-answer-tab="exact" role="tab" aria-selected="${answerTab === "exact" ? "true" : "false"}">Câu trả lời chính xác</button>` +
+        `</div>`
+      : "";
+    const rightPaneBody =
+      answerTab === "exact"
+        ? `<div class="recall-exact-wrap" id="recall-exact-wrap">${renderExactAnswerInnerHtml(q)}</div>`
+        : `<div class="outline-list">${renderOutlineSectionsHtml(q, { interactive: false })}</div>${answerExtras.join("")}`;
+
     dom.mainContent.innerHTML =
       `<div class="recall-header">` +
       `<h1>Đối chiếu đáp án · Câu ${q.id}</h1>` +
@@ -967,7 +1098,7 @@
       `${controlsHtml}` +
       `<div class="compare-tabs no-print" role="tablist" aria-label="Chuyển đổi khung đối chiếu">` +
       `<button type="button" class="compare-tab-btn${ui.recallMobileTab === "draft" ? " is-active" : ""}" data-compare-tab="draft" role="tab">Bài tự viết</button>` +
-      `<button type="button" class="compare-tab-btn${ui.recallMobileTab === "answer" ? " is-active" : ""}" data-compare-tab="answer" role="tab">Dàn ý chuẩn</button>` +
+      `<button type="button" class="compare-tab-btn${ui.recallMobileTab === "answer" ? " is-active" : ""}" data-compare-tab="answer" role="tab">Đáp án chuẩn</button>` +
       `</div>` +
       `<div class="compare-grid">` +
       `<section class="card compare-pane${draftPaneHidden}">` +
@@ -979,9 +1110,9 @@
       `</div>` +
       `</section>` +
       `<section class="card compare-pane${answerPaneHidden}">` +
-      `<h2 class="compare-pane-title">Dàn ý chuẩn · Câu ${q.id}</h2>` +
-      `<div class="outline-list">${renderOutlineSectionsHtml(q, { interactive: false })}</div>` +
-      `${answerExtras.join("")}` +
+      `<h2 class="compare-pane-title">${rightPaneHeading}</h2>` +
+      `${rightPaneTabs}` +
+      `${rightPaneBody}` +
       `</section>` +
       `</div>` +
       `<section class="card checklist-card">` +
@@ -1430,6 +1561,7 @@
       ui.revealedSections.add(`exp-${q.id}`);
       ui.revealedSections.add(`mne-${q.id}`);
       ui.revealedSections.add(`pit-${q.id}`);
+      ui.revealedSections.add(`exact-${q.id}`);
       renderQuestion(ui.questionId);
       return;
     }
@@ -1461,6 +1593,100 @@
       ui.revealedSections.add(secId);
       const container = revealEl.closest("[data-sec-id]");
       if (container) container.setAttribute("data-revealed", "true");
+      return;
+    }
+
+    // Exact answer quick jump
+    if (e.target.closest("[data-scroll-exact]") && ui.view === "question") {
+      const secId = `exact-${ui.questionId}`;
+      ui.collapsedSections.delete(secId);
+      const secEl = document.getElementById("exact-answer-section");
+      if (secEl) {
+        secEl.classList.remove("is-collapsed");
+        const hdr = secEl.querySelector("[data-toggle-exact]");
+        if (hdr) hdr.setAttribute("aria-expanded", "true");
+        secEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      return;
+    }
+
+    // Exact answer accordion toggle
+    const exactToggle = e.target.closest("[data-toggle-exact]");
+    if (exactToggle && ui.view === "question") {
+      const secId = exactToggle.dataset.toggleExact;
+      const card = exactToggle.closest(".block-exact-answer");
+      if (ui.blurRecall && !ui.revealedSections.has(secId)) {
+        ui.revealedSections.add(secId);
+        if (card) card.setAttribute("data-revealed", "true");
+        return;
+      }
+      if (ui.collapsedSections.has(secId)) {
+        ui.collapsedSections.delete(secId);
+        if (card) card.classList.remove("is-collapsed");
+        exactToggle.setAttribute("aria-expanded", "true");
+      } else {
+        ui.collapsedSections.add(secId);
+        if (card) card.classList.add("is-collapsed");
+        exactToggle.setAttribute("aria-expanded", "false");
+      }
+      return;
+    }
+
+    // Exact answer source tab switch (in-place update prevents scroll jump)
+    const exactSrcBtn = e.target.closest("[data-exact-source]");
+    if (exactSrcBtn) {
+      const nextSrc = exactSrcBtn.dataset.exactSource;
+      if (nextSrc !== "clb" && nextSrc !== "hienthu") return;
+      state.prefs.exactSource = nextSrc;
+      saveState();
+      if (ui.view === "question") {
+        const q = QUESTIONS_MAP[ui.questionId];
+        const secEl = document.getElementById("exact-answer-section");
+        if (q && secEl) {
+          const prevY = window.scrollY;
+          secEl.outerHTML = renderExactAnswerBlock(q);
+          window.scrollTo({ top: prevY, behavior: "auto" });
+        }
+      } else if (ui.view === "recall") {
+        const q = QUESTIONS_MAP[ui.recallQuestionId];
+        const wrap = document.getElementById("recall-exact-wrap");
+        if (q && wrap) {
+          const prevY = window.scrollY;
+          wrap.innerHTML = renderExactAnswerInnerHtml(q);
+          window.scrollTo({ top: prevY, behavior: "auto" });
+        }
+      }
+      return;
+    }
+
+    // Exact answer copy button
+    const copyExactBtn = e.target.closest("[data-copy-exact]");
+    if (copyExactBtn) {
+      const scope = copyExactBtn.closest(".block-exact-answer, .recall-exact-wrap, .compare-pane");
+      const proseEl = scope ? scope.querySelector(".exact-prose") : null;
+      if (!proseEl) return;
+      const text = (proseEl.innerText || proseEl.textContent || "").trim();
+      copyTextToClipboard(text).then((ok) => {
+        showToast(
+          ok
+            ? "Đã sao chép câu trả lời chính xác!"
+            : "Không thể tự động sao chép trên trình duyệt này.",
+          !ok
+        );
+      });
+      return;
+    }
+
+    // Recall right-pane tab switch (Dàn ý chuẩn vs Câu trả lời chính xác)
+    const recallAnswerTabBtn = e.target.closest("[data-recall-answer-tab]");
+    if (recallAnswerTabBtn && ui.view === "recall") {
+      const nextTab = recallAnswerTabBtn.dataset.recallAnswerTab === "exact" ? "exact" : "outline";
+      if (ui.recallAnswerTab !== nextTab) {
+        const prevY = window.scrollY;
+        ui.recallAnswerTab = nextTab;
+        renderRecall();
+        window.scrollTo({ top: prevY, behavior: "auto" });
+      }
       return;
     }
 
